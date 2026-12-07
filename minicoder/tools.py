@@ -45,3 +45,64 @@ def write_file(path: str, content: str) -> str:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content)
     return f"Wrote {len(content.splitlines())} lines to {path}"
+
+def edit_file(path: str, old_text: str, new_text: str) -> str:
+    p = safe_path(path)
+    if not p.is_file():
+        return f"Error: {path} does not exist"
+    text = p.read_text()
+    count = text.count(old_text)
+    if count == 0:
+        return "Error: old_text not found. Read the file again and copy the text exactly (without line numbers)."
+    if count > 1:
+        return f"Error: old_text appears {count} times. Include more surrounding lines so it is unique."
+    p.write_text(text.replace(old_text, new_text, 1))
+    return f"Edited {path}"
+
+
+def run_shell(command: str) -> str:
+    code, out, err = sandbox.run(command)
+    return truncate(f"exit code: {code}\nstdout:\n{out}\nstderr:\n{err}")
+
+
+# -------- registry: name -> function, and the schemas the LLM sees --------
+
+TOOLS = {f.__name__: f for f in
+         [list_files, read_file, write_file, edit_file, run_shell]}
+
+NEEDS_APPROVAL = {"run_shell"}
+
+
+def _s(desc):  # small helper for a string parameter
+    return {"type": "string", "description": desc}
+
+
+DECLARATIONS = [
+    {"name": "list_files",
+     "description": "List all files in the workspace (or in a sub-folder).",
+     "parameters_json_schema": {"type": "object", "properties": {
+         "path": _s("Folder relative to the workspace. Default '.'")}}},
+    {"name": "read_file",
+     "description": "Read a file. Output has line numbers like '  12| code'; "
+                    "the numbers are NOT part of the file.",
+     "parameters_json_schema": {"type": "object", "properties": {
+         "path": _s("File path relative to the workspace")}, "required": ["path"]}},
+    {"name": "write_file",
+     "description": "Create a new file or completely overwrite one. "
+                    "For small changes to existing files prefer edit_file.",
+     "parameters_json_schema": {"type": "object", "properties": {
+         "path": _s("File path relative to the workspace"),
+         "content": _s("The full file content")}, "required": ["path", "content"]}},
+    {"name": "edit_file",
+     "description": "Replace one exact occurrence of old_text with new_text in a file. "
+                    "old_text must match the file exactly and be unique.",
+     "parameters_json_schema": {"type": "object", "properties": {
+         "path": _s("File path relative to the workspace"),
+         "old_text": _s("Exact text to find (copied from the file, no line numbers)"),
+         "new_text": _s("Replacement text")}, "required": ["path", "old_text", "new_text"]}},
+    {"name": "run_shell",
+     "description": "Run a bash command in the workspace (e.g. ls, grep, running tests). "
+                    "30 second timeout. No internet.",
+     "parameters_json_schema": {"type": "object", "properties": {
+         "command": _s("The bash command")}, "required": ["command"]}},
+]    
