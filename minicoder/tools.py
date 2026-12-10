@@ -67,8 +67,29 @@ def run_shell(command: str) -> str:
 
 # -------- registry: name -> function, and the schemas the LLM sees --------
 
+def run_code(path: str, stdin: str = "") -> str:
+    """Compile (if needed) and run a Python, C or Java file."""
+    p = safe_path(path)
+    if not p.is_file():
+        return f"Error: {path} does not exist"
+    f = shlex.quote(path)
+    ext = p.suffix.lower()
+    if ext == ".py":
+        cmd = f"python3 {f}"
+    elif ext == ".c":
+        cmd = f"mkdir -p .build && gcc -Wall {f} -o .build/prog -lm && ./.build/prog"
+    elif ext == ".cpp":
+        cmd = f"mkdir -p .build && g++ -Wall {f} -o .build/prog && ./.build/prog"
+    elif ext == ".java":
+        cls = shlex.quote(p.stem)  # Java: class name must match file name
+        cmd = f"mkdir -p .build && javac -d .build {f} && java -cp .build {cls}"
+    else:
+        return f"Error: don't know how to run '{ext}' files. Use run_shell instead."
+    code, out, err = sandbox.run(cmd, stdin=stdin or None)
+    return truncate(f"exit code: {code}\ncommand: {cmd}\nstdout:\n{out}\nstderr:\n{err}")
+
 TOOLS = {f.__name__: f for f in
-         [list_files, read_file, write_file, edit_file, run_shell]}
+         [list_files, read_file, write_file, edit_file,run_shell, run_code]}
 
 NEEDS_APPROVAL = {"run_shell"}
 
@@ -105,4 +126,11 @@ DECLARATIONS = [
                     "30 second timeout. No internet.",
      "parameters_json_schema": {"type": "object", "properties": {
          "command": _s("The bash command")}, "required": ["command"]}},
-]    
+    {"name": "run_code",
+     "description": "Compile if needed and run a .py, .c, .cpp or .java file. Returns "
+                    "exit code, stdout and stderr (compiler errors appear in stderr).",
+     "parameters_json_schema": {"type": "object", "properties": {
+         "path": _s("Source file path relative to the workspace"),
+         "stdin": _s("Optional text to send to the program's standard input")},
+         "required": ["path"]}},
+]                  
