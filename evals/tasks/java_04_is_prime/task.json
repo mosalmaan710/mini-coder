@@ -1,0 +1,7 @@
+{
+ "prompt": "Implement PrimeUtils.isPrime so that TestPrime passes. Do not change TestPrime.java.",
+ "test": "javac PrimeUtils.java TestPrime.java && java TestPrime",
+ "protected": [
+  "TestPrime.java"
+ ]
+}

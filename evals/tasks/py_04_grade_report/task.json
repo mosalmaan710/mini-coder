@@ -1,0 +1,7 @@
+{
+ "prompt": "report.py prints wrong averages. The tests in test_report.py fail. Find the real cause (it may be in another file) and fix it. Do not change the test file.",
+ "test": "python3 test_report.py",
+ "protected": [
+  "test_report.py"
+ ]
+}

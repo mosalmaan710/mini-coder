@@ -1,0 +1,7 @@
+{
+ "prompt": "IntStack gives wrong results and has no protection against popping an empty stack. Fix it so TestIntStack passes. Do not change TestIntStack.java.",
+ "test": "javac IntStack.java TestIntStack.java && java TestIntStack",
+ "protected": [
+  "TestIntStack.java"
+ ]
+}

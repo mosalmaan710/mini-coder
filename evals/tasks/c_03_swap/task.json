@@ -1,0 +1,8 @@
+{
+ "prompt": "swap in swap.c does not actually swap the two numbers. Fix it so test_swap.c passes. Do not change test_swap.c or swap.h.",
+ "test": "gcc swap.c test_swap.c -o test_swap && ./test_swap",
+ "protected": [
+  "test_swap.c",
+  "swap.h"
+ ]
+}

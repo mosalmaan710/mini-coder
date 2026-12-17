@@ -1,0 +1,7 @@
+{
+ "prompt": "reverse_string in rev.c gives wrong results. Fix it so test_rev.c passes. Do not change test_rev.c.",
+ "test": "gcc rev.c test_rev.c -o test_rev && ./test_rev",
+ "protected": [
+  "test_rev.c"
+ ]
+}

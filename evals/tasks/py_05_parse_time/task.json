@@ -1,0 +1,7 @@
+{
+ "prompt": "Implement validation in parse_time in timeparse.py: it must raise ValueError for invalid times (bad format, hours outside 0-23, minutes outside 0-59). Make test_timeparse.py pass without changing it.",
+ "test": "python3 test_timeparse.py",
+ "protected": [
+  "test_timeparse.py"
+ ]
+}

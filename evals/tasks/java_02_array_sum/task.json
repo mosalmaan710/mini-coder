@@ -1,0 +1,7 @@
+{
+ "prompt": "ArrayUtils.sum crashes. Fix it so TestArrayUtils passes. Do not change TestArrayUtils.java.",
+ "test": "javac ArrayUtils.java TestArrayUtils.java && java TestArrayUtils",
+ "protected": [
+  "TestArrayUtils.java"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "prompt": "Two different shopping carts are somehow sharing items. Fix cart.py so test_cart.py passes. Do not change the test file.",
+ "test": "python3 test_cart.py",
+ "protected": [
+  "test_cart.py"
+ ]
+}

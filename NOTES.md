@@ -27,3 +27,6 @@
   - java_01_reverse: 7 steps, 59s
   - py_01_fizzbuzz: 7 steps, 25s
 - Too easy to show improvements → adding harder tasks on Day 15
+- v1 (15 tasks, gemini-3.5-flash-lite, docker, prompt rules 1-9): 15/15 = 100%
+  - avg 7.5 steps, avg 27 s per task, total ~7 min
+  - slowest: c_04_factorial 74s, java_04_is_prime 54s

@@ -1,0 +1,5 @@
+{
+ "prompt": "sum.c should read a count N and then N integers from standard input and print their sum. It is broken. Fix it so that input '3 1 2 3' prints exactly 6.",
+ "test": "gcc sum.c -o sum && echo '3 1 2 3' | ./sum | grep -qx 6 && echo '1 -5' | ./sum | grep -qx -- -5",
+ "protected": []
+}

@@ -1,0 +1,7 @@
+{
+ "prompt": "The tests in test_search.py fail. Find and fix the bug in search.py. Do not change the test file.",
+ "test": "python3 test_search.py",
+ "protected": [
+  "test_search.py"
+ ]
+}

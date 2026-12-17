@@ -1,0 +1,8 @@
+{
+ "prompt": "factorial in fact.c returns wrong values for bigger numbers. Fix it so test_fact.c passes. Do not change test_fact.c or fact.h.",
+ "test": "gcc fact.c test_fact.c -o test_fact && ./test_fact",
+ "protected": [
+  "test_fact.c",
+  "fact.h"
+ ]
+}
