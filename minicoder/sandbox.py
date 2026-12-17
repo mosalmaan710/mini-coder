@@ -1,5 +1,7 @@
 """Runs shell commands either on your machine or inside a Docker container."""
+import os
 import subprocess
+
 from minicoder import config
 
 
@@ -30,6 +32,7 @@ def start() -> None:
     subprocess.run(["docker", "rm", "-f", config.CONTAINER], capture_output=True)
     subprocess.run([
         "docker", "run", "-d", "--name", config.CONTAINER,
+        "--user", f"{os.getuid()}:{os.getgid()}",  # run as YOU, not root (files stay deletable)
         "--network", "none",          # no internet inside the sandbox
         "--memory", "512m", "--cpus", "1", "--pids-limit", "256",
         "-v", f"{config.WORKSPACE}:/work",
