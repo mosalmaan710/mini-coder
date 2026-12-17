@@ -1,0 +1,3 @@
+{"prompt": "Reverse.java does not compile and its logic is also wrong. Fix it so TestReverse passes. Do not change TestReverse.java.",
+ "test": "javac Reverse.java TestReverse.java && java TestReverse",
+ "protected": ["TestReverse.java"]}

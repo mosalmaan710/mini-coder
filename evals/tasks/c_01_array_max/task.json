@@ -1,0 +1,3 @@
+{"prompt": "array_max in max.c gives wrong answers for some arrays. Fix it so the test in test_max.c passes. Do not change test_max.c.",
+ "test": "gcc max.c test_max.c -o test_max && ./test_max",
+ "protected": ["test_max.c"]}
