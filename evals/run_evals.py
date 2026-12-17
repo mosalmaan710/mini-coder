@@ -79,11 +79,16 @@ def main() -> None:
         rs = [r for r in results if r["lang"] == lang]
         print(f"{lang:5} {sum(r['passed'] for r in rs)}/{len(rs)}")
     total = sum(r["passed"] for r in results)
-    print(f"TOTAL {total}/{len(results)} = {100 * total / max(len(results), 1):.0f}%")
+    n = max(len(results), 1)
+    print(f"TOTAL {total}/{len(results)} = {100 * total / n:.0f}%")
+    print(f"avg steps {sum(r['steps'] for r in results) / n:.1f} | "
+        f"avg time {sum(r['seconds'] for r in results) / n:.1f}s | "
+        f"model {config.MODEL} | prompt {config.PROMPT_STYLE}")
 
     RESULTS_DIR.mkdir(exist_ok=True)
     out = RESULTS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}.json"
-    out.write_text(json.dumps({"model": config.MODEL, "results": results}, indent=2))
+    out.write_text(json.dumps({"model": config.MODEL, "prompt": config.PROMPT_STYLE,
+                            "results": results}, indent=2))
     print(f"saved {out}")
 
 

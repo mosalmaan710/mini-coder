@@ -17,7 +17,8 @@ How to work:
 8. Stay inside the workspace. Never run commands on paths outside it (like /, .. or ~).
 9. If a file you need does not exist, say so and ask the user instead of searching the whole computer.
 """
-
+# A minimal prompt with none of the rules, used only to test whether the rules help
+BARE_PROMPT = "You are a coding agent. Use the tools to complete the user's task."
 RETRY_CODES = {429, 500, 503}
 
 
@@ -42,7 +43,7 @@ class Agent:
         self.history: list[types.Content] = []
         self.steps_used = 0
         self.gen_config = types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=SYSTEM_PROMPT if config.PROMPT_STYLE == "full" else BARE_PROMPT,
             tools=[types.Tool(function_declarations=tools.DECLARATIONS)],
         )
 
