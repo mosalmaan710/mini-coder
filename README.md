@@ -158,3 +158,98 @@ Replaced Streamlit with a real web app, built the way ChatGPT/Claude-style apps 
 - Lessons:
   - Never trust the agent's own report — verify by running the tests and diffing the protected part.
   - Passing tests ≠ correct code; tests only check what they check, so human review still matters.
+
+## How to run
+
+### What you need
+- A free **Gemini API key** from [Google AI Studio](https://aistudio.google.com) → *Get API key*
+- **Docker** (already included in GitHub Codespaces)
+- **Python 3.10+**
+
+### Option A: GitHub Codespaces (easiest, nothing to install)
+
+1. **Add your key as a secret:** GitHub → *Settings* → *Codespaces* → *Secrets* → *New secret*
+   - Name: `GEMINI_API_KEY`
+   - Value: your key
+   - Repository access: this repo
+2. **Open a codespace:** on this repo, click **Code** → **Codespaces** → **Create codespace on main**.
+3. **Set up Python** (in the codespace terminal):
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+4. **Create the settings file:**
+   ```bash
+   cp .env.example .env
+   ```
+   It contains:
+   ```
+   MODEL=gemini-3.5-flash-lite
+   SANDBOX=docker
+   ```
+5. **Build the sandbox image** (once, about 3 minutes):
+   ```bash
+   docker build -t minicoder-sandbox .
+   ```
+
+### Option B: your own Linux / macOS machine
+
+Same steps 3–5 as above, after cloning the repo and setting your key:
+```bash
+git clone https://github.com/mosalmaan710/mini-coder.git
+cd mini-coder
+export GEMINI_API_KEY="your-key-here"
+```
+Docker Desktop must be running.
+
+### Run the web app 🌐
+
+```bash
+uvicorn minicoder.server:app --port 8000
+```
+Wait for `Application startup complete`, then open **http://localhost:8000**.
+In Codespaces: click **Open in Browser** in the popup, or go to the **Ports** tab → **8000** → 🌐.
+
+What you can do:
+- **Chat:** type a task (or click a suggestion) and watch each tool call live
+- **Allow / Deny:** approve shell commands before they run (or tick *Auto-approve shell*)
+- **Workspace files:** see the code the agent wrote
+- **Dashboard:** benchmark results as charts
+- **Themes:** 4 colour themes at the bottom of the sidebar
+
+Stop the server with `Ctrl + C`.
+
+### Run it in the terminal 💻
+
+```bash
+python -m minicoder.cli
+```
+Type a task, for example:
+```
+Write a C program that finds all prime numbers below 50, then compile and run it
+```
+Commands: `/reset` (new conversation) · `/exit` (quit and remove the sandbox container).
+If it asks `Allow run_shell(...)? [y/N]`, type `y` to allow.
+
+> Don't run the web app and the terminal version at the same time: they share one sandbox container.
+
+### Run the benchmark 📊
+
+```bash
+python -m evals.run_evals                          # all 15 tasks (~7 min, ~120 API calls)
+python -m evals.run_evals py_02                    # just one task
+PROMPT=bare python -m evals.run_evals              # ablation: no prompt rules
+MODEL=gemini-3.1-flash-lite python -m evals.run_evals   # try another model
+python -m evals.compare                            # compare all saved runs
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `429 RESOURCE_EXHAUSTED` | Free-tier limit reached: wait, or switch to `gemini-3.1-flash-lite` |
+| `503 UNAVAILABLE` | Google is busy: the agent retries 3 times; try again or switch model |
+| `(.venv)` missing in the terminal | `source .venv/bin/activate` |
+| Sandbox container stuck | `docker rm -f minicoder-sandbox` |
+| Port 8000 doesn't open | Codespaces → **Ports** tab → 8000 → 🌐 |
