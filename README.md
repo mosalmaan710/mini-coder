@@ -85,4 +85,3 @@ Run it yourself: `python -m evals.run_evals`, then `python -m evals.compare`
 - Measure, don't guess: a benchmark showed what actually helped (and what didn't).
 - Real-world failures are often infrastructure, not the model: timeouts, rate limits, quotas.
 - Full day-by-day dev log with every bug and fix: [NOTES.md](NOTES.md)
-h
