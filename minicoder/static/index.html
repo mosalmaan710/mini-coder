@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-coder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link id="hl-theme" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<style>
+  /* ---------- themes: each one is just a set of colours ---------- */
+  :root, [data-theme="ember"] {             /* warm paper + burnt orange */
+    --bg: #F7F5F0; --side: #EFECE4; --surface: #FFFFFF; --soft: #EDE9E0;
+    --text: #1F1E1B; --muted: #6E6A61; --border: #E2DDD2;
+    --accent: #D35F2E; --accent-soft: #F6E3D8; --on-accent: #fff; --ok: #2F8F5B; --bad: #C2412D;
+    --ink: #2A2622; --ink-text: #F4EFE8; --bar: #4A403A; --code-bg: #F3F0E9; --head: "Source Serif 4", serif;
+    --hero: linear-gradient(120deg, #3B2417 0%, #8A3A1A 55%, #D35F2E 100%);
+    --shadow: 0 1px 2px rgba(31,30,27,.04), 0 6px 24px rgba(31,30,27,.06);
+  }
+  [data-theme="midnight"] {                 /* near-black gaming hub + warm sand */
+    --bg: #0B0B0D; --side: #0F0F12; --surface: #16161A; --soft: #1F1F25;
+    --text: #EDEBE6; --muted: #8E8B93; --border: #26262D;
+    --accent: #D9C7A0; --accent-soft: #2A251C; --on-accent: #16130D; --ok: #6FD39A; --bad: #F0705C;
+    --ink: #1C1B21; --ink-text: #EDEBE6; --bar: #3B3A44; --code-bg: #111115; --head: Inter, sans-serif;
+    --hero: radial-gradient(circle at 85% 30%, rgba(217,199,160,.35), transparent 45%),
+            linear-gradient(120deg, #141418 0%, #24201A 100%);
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 30px rgba(0,0,0,.45);
+  }
+  [data-theme="forest"] {                   /* soft grey + olive green */
+    --bg: #EEF0EA; --side: #E4E8DE; --surface: #FFFFFF; --soft: #E9EDE3;
+    --text: #1B1F17; --muted: #687062; --border: #DCE1D4;
+    --accent: #6E8F1E; --accent-soft: #E6EFD2; --on-accent: #fff; --ok: #4F8F2A; --bad: #C2412D;
+    --ink: #1F2A12; --ink-text: #EEF5E2; --bar: #3E4A2E; --code-bg: #F2F5EE; --head: Inter, sans-serif;
+    --hero: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 6px, transparent 6px 14px),
+            radial-gradient(ellipse at 70% 60%, #B9C94A 0%, #4E6B14 45%, #16210A 100%);
+    --shadow: 0 1px 2px rgba(27,31,23,.04), 0 6px 24px rgba(27,31,23,.07);
+  }
+  [data-theme="mono"] {                     /* black, white and orange bento */
+    --bg: #ECECEA; --side: #151515; --surface: #FFFFFF; --soft: #F0F0EE;
+    --text: #141414; --muted: #6F6F6B; --border: #E0E0DC;
+    --accent: #F26B3A; --accent-soft: #FDE6DC; --on-accent: #fff; --ok: #2E9A55; --bad: #D93F2B;
+    --ink: #1B1B1B; --ink-text: #F5F5F3; --bar: #3A3A3A; --code-bg: #F5F5F3; --head: Inter, sans-serif;
+    --hero: linear-gradient(120deg, #111 0%, #2A2A2A 70%, #3A2219 100%);
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(0,0,0,.07);
+  }
+  /* mono theme: dark sidebar */
+  [data-theme="mono"] aside { color: #F0F0EE; border-color: #151515; }
+  [data-theme="mono"] .nav { color: #9A9A96; }
+  [data-theme="mono"] .nav:hover, [data-theme="mono"] .nav.active { background: #262626; color: #fff; }
+  [data-theme="mono"] .new-chat, [data-theme="mono"] aside .pill { background: #222; border-color: #2E2E2E; color: #EDEDEB; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.6 Inter, system-ui, sans-serif; background: var(--bg); color: var(--text);
+         display: flex; height: 100vh; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  code, pre, .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* ---------- sidebar ---------- */
+  aside { width: 260px; flex-shrink: 0; background: var(--side); border-right: 1px solid var(--border);
+          display: flex; flex-direction: column; padding: 18px 12px; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--on-accent);
+          display: grid; place-items: center; font: 600 13px "JetBrains Mono", monospace; }
+  .brand b { font: 600 19px var(--head); letter-spacing: -.2px; }
+  .new-chat { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px;
+              background: var(--surface); border: 1px solid var(--border); font-weight: 500; margin-bottom: 10px; }
+  .new-chat:hover { border-color: var(--accent); }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--muted); }
+  .nav:hover { background: var(--soft); color: var(--text); }
+  .nav.active { background: var(--soft); color: var(--text); font-weight: 500; }
+  .nav svg, .new-chat svg { width: 17px; height: 17px; }
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .pill { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted);
+          padding: 9px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+  .dot.warn { background: var(--bad); }
+
+  /* ---------- main area ---------- */
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .view { display: none; flex: 1; min-height: 0; }
+  .view.active { display: flex; }
+  #chat-view { flex-direction: column; }
+  #scroll { flex: 1; overflow-y: auto; }
+  .column { max-width: 760px; margin: 0 auto; padding: 32px 24px 8px; }
+
+  /* empty state */
+  .hello { text-align: center; padding-top: 16vh; }
+  .hello .mark { width: 46px; height: 46px; border-radius: 13px; font-size: 18px; margin: 0 auto 18px; }
+  .hello h1 { font: 500 34px/1.2 var(--head); letter-spacing: -.5px; margin-bottom: 8px; }
+  .hello p { color: var(--muted); margin-bottom: 28px; }
+  .suggest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; }
+  .suggest button { padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+                    font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .suggest button:hover { border-color: var(--accent); color: var(--text); }
+  .suggest b { display: block; color: var(--text); font-weight: 500; margin-bottom: 3px; }
+
+  /* messages */
+  .msg { margin-bottom: 26px; }
+  .user { display: flex; justify-content: flex-end; }
+  .user .bubble { background: var(--soft); padding: 10px 16px; border-radius: 16px 16px 4px 16px;
+                  max-width: 80%; white-space: pre-wrap; }
+  .bot { display: flex; gap: 14px; }
+  .bot .mark { width: 28px; height: 28px; border-radius: 8px; font-size: 11px; flex-shrink: 0; margin-top: 2px; }
+  .bot .body { flex: 1; min-width: 0; }
+  .answer h1, .answer h2, .answer h3 { font: 600 18px/1.4 var(--head); margin: 18px 0 8px; }
+  .answer p, .answer ul, .answer ol { margin-bottom: 12px; }
+  .answer ul, .answer ol { padding-left: 22px; }
+  .answer :not(pre) > code { background: var(--soft); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  .answer pre { position: relative; margin: 12px 0 16px; }
+  .answer pre code.hljs, .viewer pre code.hljs { display: block; padding: 14px 16px; border-radius: 10px;
+            background: var(--code-bg); border: 1px solid var(--border); font-size: 13px; overflow-x: auto; }
+  .copy { position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 3px 9px; border-radius: 6px;
+          background: var(--surface); border: 1px solid var(--border); color: var(--muted); opacity: 0; }
+  pre:hover .copy { opacity: 1; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .error-box { background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad);
+               border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
+               padding: 10px 14px; border-radius: 10px; font-size: 13.5px; word-break: break-word; }
+  .thinking { display: flex; gap: 5px; padding: 8px 0; }
+  .thinking span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.2s infinite; }
+  .thinking span:nth-child(2) { animation-delay: .2s; } .thinking span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
+
+  /* tool cards */
+  .tools { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .tool { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 13.5px; }
+  .tool summary { display: flex; align-items: center; gap: 9px; padding: 8px 12px; cursor: pointer; list-style: none; }
+  .tool summary::-webkit-details-marker { display: none; }
+  .tool .ico { width: 22px; height: 22px; border-radius: 6px; background: var(--soft); display: grid;
+               place-items: center; font-size: 12px; flex-shrink: 0; }
+  .tool .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tool .label .mono { font-size: 12.5px; color: var(--muted); }
+  .tool .state { font-size: 12px; color: var(--muted); }
+  .tool .state.ok { color: var(--ok); } .tool .state.bad { color: var(--bad); }
+  .tool pre { margin: 0 12px 12px; padding: 10px 12px; background: var(--code-bg); border-radius: 8px;
+              font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; color: var(--muted); }
+  .spin { width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--accent);
+          border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .approval { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
+  .approval p { font-size: 13.5px; margin-bottom: 8px; }
+  .approval code { display: block; background: var(--surface); padding: 8px 10px; border-radius: 8px;
+                   font-size: 12.5px; margin-bottom: 10px; white-space: pre-wrap; }
+  .btn { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid var(--border); background: var(--surface); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* composer */
+  .composer-wrap { padding: 8px 24px 20px; }
+  .composer { max-width: 760px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
+              border-radius: 18px; box-shadow: var(--shadow); padding: 12px 12px 10px 16px; }
+  .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+  textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--text);
+             font: inherit; max-height: 200px; min-height: 26px; }
+  textarea::placeholder { color: var(--muted); }
+  .bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  select { font: inherit; font-size: 12.5px; color: var(--muted); background: var(--soft); border: 0;
+           border-radius: 8px; padding: 5px 8px; outline: 0; cursor: pointer; }
+  .seg { display: flex; background: var(--soft); border-radius: 8px; padding: 2px; font-size: 12.5px; }
+  .seg button { padding: 3px 9px; border-radius: 6px; color: var(--muted); }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .switch { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .switch input { accent-color: var(--accent); }
+  .send { margin-left: auto; width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
+          color: #fff; display: grid; place-items: center; }
+  .send:disabled { opacity: .35; cursor: default; }
+  .hint { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* files view */
+  #files-view { padding: 28px; gap: 20px; }
+  .file-list { width: 260px; flex-shrink: 0; overflow-y: auto; }
+  .file-list h2 { font: 600 22px var(--head); margin-bottom: 14px; }
+  .file { display: flex; justify-content: space-between; width: 100%; text-align: left; padding: 8px 12px;
+          border-radius: 8px; font-size: 13.5px; }
+  .file:hover, .file.on { background: var(--soft); }
+  .file span:last-child { color: var(--muted); font-size: 12px; }
+  .viewer { flex: 1; min-width: 0; overflow: auto; }
+  .viewer .path { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .empty { color: var(--muted); padding: 40px 0; }
+
+  /* dashboard view (bento cards) */
+  #evals-view { overflow-y: auto; }
+  .dash { max-width: 1120px; margin: 0 auto; padding: 24px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .hero { background: var(--hero); color: #fff; border-radius: 22px; padding: 26px 28px; min-height: 190px;
+          display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); }
+  .hero small { opacity: .75; font-size: 13px; }
+  .hero h1 { font: 600 34px/1.15 var(--head); letter-spacing: -.6px; margin: 6px 0 14px; }
+  .hero h1 i { font-style: italic; font-weight: 500; opacity: .9; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.35);
+          backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.15); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow); min-width: 0; }
+  .card.ink { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+  .card.ink .k-label, .card.ink .k-sub { color: color-mix(in srgb, var(--ink-text) 60%, transparent); }
+  .card h3 { font: 600 15px var(--head); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .k-label { font-size: 12.5px; color: var(--muted); }
+  .k-value { font: 600 32px/1.1 var(--head); letter-spacing: -.8px; margin: 10px 0 6px; }
+  .k-sub { font-size: 12px; color: var(--muted); }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+  .chart svg { width: 100%; height: 220px; display: block; }
+  .dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; justify-items: center; margin: 22px 0 22px; }
+  .tdot { width: 30px; height: 30px; border-radius: 50%; }
+  .tdot.pass { background: var(--accent); }
+  .tdot.fail { background: transparent; border: 2px solid var(--bad); }
+  .tdot.infra { background: color-mix(in srgb, var(--ink-text) 22%, transparent); }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 8px 10px; background: var(--soft); }
+  th:first-child { border-radius: 8px 0 0 8px; } th:last-child { border-radius: 0 8px 8px 0; }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: 0; }
+  .bar-mini { height: 6px; width: 90px; background: var(--soft); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .bar-mini b { display: block; height: 100%; background: var(--accent); }
+  .swatches { display: flex; gap: 8px; padding: 6px 4px; align-items: center; font-size: 12px; color: var(--muted); }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; }
+  .swatch.on { border-color: var(--text); }
+  [data-theme="mono"] .swatch.on { border-color: #fff; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) {
+    aside { display: none; }
+    .suggest { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand"><div class="mark">&lt;/&gt;</div><b>mini-coder</b></div>
+  <button class="new-chat" onclick="newChat()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New chat
+  </button>
+  <button class="nav active" data-view="chat" onclick="show('chat')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat
+  </button>
+  <button class="nav" data-view="files" onclick="show('files')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Workspace files
+  </button>
+  <button class="nav" data-view="evals" onclick="show('evals')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard
+  </button>
+  <div class="side-foot">
+    <div class="pill" id="sandbox-pill"><span class="dot"></span><span>Docker sandbox · no network</span></div>
+    <div class="swatches" id="swatches">Theme</div>
+  </div>
+</aside>
+
+<main>
+  <!-- CHAT -->
+  <section class="view active" id="chat-view">
+    <div id="scroll"><div class="column" id="messages"></div></div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Ask mini-coder to write, fix or run code…"></textarea>
+        <div class="bar">
+          <select id="model" title="Model"></select>
+          <div class="seg" title="System prompt: full = my rules 1-9, bare = no rules">
+            <button class="on" data-prompt="full" onclick="setPrompt('full')">Rules</button>
+            <button data-prompt="bare" onclick="setPrompt('bare')">Bare</button>
+          </div>
+          <label class="switch" title="Run shell commands without asking"><input type="checkbox" id="auto"> Auto-approve shell</label>
+          <button class="send" id="send" onclick="send()" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hint" id="hint">Code runs inside a locked Docker container · Enter to send, Shift+Enter for a new line</div>
+    </div>
+  </section>
+
+  <!-- FILES -->
+  <section class="view" id="files-view">
+    <div class="file-list"><h2>Workspace</h2><div id="file-list"></div></div>
+    <div class="viewer" id="viewer"><div class="empty">Pick a file to see its code.</div></div>
+  </section>
+
+  <!-- EVALS -->
+  <section class="view" id="evals-view">
+    <div class="dash" id="dash"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { prompt: "full", running: false };
+const SUGGESTIONS = [
+  ["Python", "Write a program that prints the first 10 prime numbers, then run it"],
+  ["C", "Write a C program that reverses a string, then compile and run it"],
+  ["Java", "Write a Java class that checks if a word is a palindrome, then run it"],
+];
+const LANG = { py: "python", c: "c", h: "c", cpp: "cpp", java: "java", json: "json", md: "markdown" };
+const ICONS = { write_file: "✎", edit_file: "✎", read_file: "📄", list_files: "📁", run_code: "▶", run_shell: "$" };
+
+/* ---------- small helpers ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;      // textContent = safe, never runs HTML
+  return e;
+}
+function markdown(text) {
+  const box = el("div", "answer");
+  box.innerHTML = DOMPurify.sanitize(marked.parse(text || ""));   // sanitize: model output is untrusted
+  box.querySelectorAll("pre code").forEach((code) => {
+    hljs.highlightElement(code);
+    const btn = el("button", "copy", "Copy");
+    btn.onclick = () => { navigator.clipboard.writeText(code.textContent); btn.textContent = "Copied"; };
+    code.parentElement.appendChild(btn);
+  });
+  return box;
+}
+function scrollDown() { const s = $("scroll"); s.scrollTop = s.scrollHeight; }
+function toolLabel(name, args) {
+  const main = args.path || args.command || "";
+  const verb = { write_file: "Wrote", edit_file: "Edited", read_file: "Read", list_files: "Listed files",
+                 run_code: "Ran", run_shell: "Shell" }[name] || name;
+  return [verb, main];
+}
+function resultState(name, text) {
+  if (text.startsWith("Error") || text.startsWith("The user denied")) return ["bad", "failed"];
+  const m = text.match(/exit code: (\d+)/);
+  if (m) return m[1] === "0" ? ["ok", "exit 0"] : ["bad", "exit " + m[1]];
+  return ["ok", "done"];
+}
+
+/* ---------- rendering ---------- */
+function renderEmpty() {
+  const box = $("messages");
+  box.innerHTML = "";
+  const hello = el("div", "hello");
+  hello.innerHTML = `<div class="mark">&lt;/&gt;</div><h1>What should we build today?</h1>
+    <p>I write, run and fix code in Python, C, C++ and Java, inside a Docker sandbox.</p>`;
+  const grid = el("div", "suggest");
+  for (const [lang, text] of SUGGESTIONS) {
+    const b = el("button"); b.append(el("b", null, lang), text);
+    b.onclick = () => { $("input").value = text; send(); };
+    grid.append(b);
+  }
+  hello.append(grid);
+  box.append(hello);
+}
+function addUser(text) {
+  const row = el("div", "msg user"); row.append(el("div", "bubble", text));
+  $("messages").append(row);
+}
+function addBot() {
+  const row = el("div", "msg bot");
+  const mark = el("div", "mark"); mark.innerHTML = "&lt;/&gt;";
+  const body = el("div", "body");
+  const tools = el("div", "tools");
+  body.append(tools);
+  row.append(mark, body);
+  $("messages").append(row);
+  return { body, tools };
+}
+function addTool(tools, name, args) {
+  const card = el("details", "tool");
+  const sum = el("summary");
+  const [verb, main] = toolLabel(name, args);
+  const label = el("span", "label"); label.append(verb + " ", el("span", "mono", main));
+  const state = el("span", "state"); state.append(el("span", "spin"));
+  sum.append(el("span", "ico", ICONS[name] || "•"), label, state);
+  card.append(sum);
+  tools.append(card);
+  return card;
+}
+function finishTool(card, name, text) {
+  const [cls, word] = resultState(name, text);
+  const state = card.querySelector(".state");
+  state.className = "state " + cls; state.textContent = (cls === "ok" ? "✓ " : "✕ ") + word;
+  card.append(el("pre", "mono", text));
+}
+function addApproval(tools, ev) {
+  const box = el("div", "approval");
+  box.append(el("p", null, "mini-coder wants to run a shell command:"),
+             el("code", "mono", ev.args.command || JSON.stringify(ev.args)));
+  const yes = el("button", "btn primary", "Allow"), no = el("button", "btn", "Deny");
+  const row = el("div"); row.style.cssText = "display:flex;gap:8px"; row.append(yes, no);
+  box.append(row);
+  const answer = async (allow) => {
+    box.remove();          // the shell card above shows what happened next
+    await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ id: ev.id, allow }) });
+  };
+  yes.onclick = () => answer(true); no.onclick = () => answer(false);
+  tools.append(box);
+}
+function addAnswer(body, text, steps, isError) {
+  if (isError) body.append(el("div", "error-box", text));
+  else body.append(markdown(text));
+  if (steps) body.append(el("div", "meta", `${steps} steps`));
+}
+
+/* ---------- chat ---------- */
+async function send() {
+  const text = $("input").value.trim();
+  if (!text || S.running) return;
+  if ($("messages").querySelector(".hello")) $("messages").innerHTML = "";
+  $("input").value = ""; autosize();
+  S.running = true; $("send").disabled = true;
+
+  addUser(text);
+  const { body, tools } = addBot();
+  const thinking = el("div", "thinking"); thinking.innerHTML = "<span></span><span></span><span></span>";
+  body.append(thinking);
+  scrollDown();
+
+  let card = null;
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, model: $("model").value, prompt: S.prompt, auto_approve: $("auto").checked }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+    // read the answer piece by piece, as the server sends it (one JSON event per line)
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n"); buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "tool") card = addTool(tools, ev.name, ev.args);
+        else if (ev.type === "result" && card) finishTool(card, ev.name, ev.text);
+        else if (ev.type === "approve") addApproval(tools, ev);
+        else if (ev.type === "reply") { thinking.remove(); addAnswer(body, ev.text, ev.steps); }
+        else if (ev.type === "error") { thinking.remove(); addAnswer(body, ev.text, 0, true); }
+        scrollDown();
+      }
+    }
+  } catch (e) {
+    thinking.remove(); addAnswer(body, "Error: " + e.message, 0, true);
+  }
+  S.running = false; $("send").disabled = false; $("input").focus();
+}
+
+async function newChat() {
+  const res = await fetch("/api/reset", { method: "POST" });
+  if (!res.ok) { alert((await res.json()).detail); return; }
+  show("chat"); renderEmpty();
+}
+
+function renderTranscript(items) {
+  if (!items.length) return renderEmpty();
+  $("messages").innerHTML = "";
+  for (const m of items) {
+    if (m.role === "user") { addUser(m.text); continue; }
+    const { body, tools } = addBot();
+    let card = null;
+    for (const ev of m.tools) {
+      if (ev.type === "tool") card = addTool(tools, ev.name, ev.args);
+      else if (card) finishTool(card, ev.name, ev.text);
+    }
+    addAnswer(body, m.text, m.steps, m.error);
+  }
+  scrollDown();
+}
+
+/* ---------- files ---------- */
+async function loadFiles() {
+  const files = await (await fetch("/api/files")).json();
+  const list = $("file-list"); list.innerHTML = "";
+  if (!files.length) { list.append(el("div", "empty", "No files yet. Ask the agent to write some code!")); return; }
+  for (const f of files) {
+    const b = el("button", "file");
+    b.append(el("span", "mono", f.path), el("span", null, f.size + " B"));
+    b.onclick = () => { list.querySelectorAll(".file").forEach((x) => x.classList.remove("on")); b.classList.add("on"); openFile(f.path); };
+    list.append(b);
+  }
+}
+async function openFile(path) {
+  const data = await (await fetch("/api/file?path=" + encodeURIComponent(path))).json();
+  const v = $("viewer"); v.innerHTML = "";
+  const pre = el("pre"), code = el("code", "", data.content);
+  const ext = path.split(".").pop();
+  if (LANG[ext]) code.classList.add("language-" + LANG[ext]);
+  pre.append(code); hljs.highlightElement(code);
+  v.append(el("div", "path mono", path), pre);
+}
+
+/* ---------- evals ---------- */
+async function loadEvals() {
+  const [runs, files] = await Promise.all([(await fetch("/api/evals")).json(), (await fetch("/api/files")).json()]);
+  const dash = $("dash"); dash.innerHTML = "";
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const pct = (r) => Math.round(100 * r.passed / Math.max(r.total, 1));
+  const best = runs.reduce((a, r) => (!a || pct(r) > pct(a) || (pct(r) === pct(a) && r.total > a.total) ? r : a), null);
+  const latest = runs[runs.length - 1];
+
+  // hero banner
+  const hero = el("div", "hero");
+  hero.innerHTML = `<div><small>${new Date().toDateString()}</small>
+    <h1>${greet},<br><i>mini-coder</i></h1></div>`;
+  const chips = el("div", "chips");
+  chips.append(el("span", "chip", "🐳 Docker sandbox"), el("span", "chip", `${runs.length} benchmark runs`),
+               el("span", "chip", `${files.length} file${files.length === 1 ? "" : "s"} in workspace`));
+  if (best) chips.append(el("span", "chip", `Best: ${best.passed}/${best.total}`));
+  hero.append(chips);
+  dash.append(hero);
+  if (!runs.length) { dash.append(el("div", "empty", "No benchmark runs yet. Run: python -m evals.run_evals")); return; }
+
+  // KPI cards
+  const kpi = (label, value, sub, badge, ink) => {
+    const c = el("div", "card" + (ink ? " ink" : ""));
+    const top = el("div"); top.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+    top.append(el("span", "k-label", label)); if (badge) top.append(el("span", "badge", badge));
+    c.append(top, el("div", "k-value", value), el("div", "k-sub", sub));
+    return c;
+  };
+  const totalTasks = runs.reduce((n, r) => n + r.total, 0);
+  const kpis = el("div", "kpis");
+  kpis.append(
+    kpi("Best pass rate", pct(best) + "%", `${best.model} · ${best.prompt}`, `${best.passed}/${best.total}`, true),
+    kpi("Avg steps (best run)", String(best.avg_steps), "tool calls + answers per task"),
+    kpi("Avg time (best run)", best.avg_time + "s", "per task, including retries"),
+    kpi("Tasks attempted", String(totalTasks), `across ${runs.length} runs`));
+  dash.append(kpis);
+
+  // bar chart of every run + dots for the latest run
+  const row = el("div", "grid2");
+  const chart = el("div", "card chart");
+  chart.append(el("h3", null, "Pass rate per run"));
+  const W = 640, H = 220, pad = 28, n = runs.length, gap = 10;
+  const bw = Math.min(90, (W - pad * 2 - gap * (n - 1)) / n);
+  const left = pad + 6 + Math.max(0, (W - pad * 2 - 6 - n * bw - (n - 1) * gap) / 2);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  for (const y of [0, 50, 100]) {
+    const yy = H - pad - (H - pad * 2) * y / 100;
+    svg += `<line x1="${pad}" x2="${W - 4}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-dasharray="4 4"/>
+            <text x="0" y="${yy + 4}" font-size="10" fill="var(--muted)">${y}%</text>`;
+  }
+  runs.forEach((r, i) => {
+    const h = (H - pad * 2) * pct(r) / 100, x = left + i * (bw + gap), y = H - pad - h;
+    const fill = r === best ? "var(--accent)" : r.prompt === "bare" ? "var(--muted)" : "var(--bar)";
+    svg += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h, 2)}" rx="6" fill="${fill}" opacity="${r === best ? 1 : .85}">
+              <title>${r.model} (${r.prompt}) ${r.passed}/${r.total}</title></rect>
+            <text x="${x + bw / 2}" y="${y - 6}" font-size="11" text-anchor="middle" fill="var(--text)">${pct(r)}%</text>
+            <text x="${x + bw / 2}" y="${H - 8}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${r.model.replace("gemini-", "").replace("flash-lite", "lite")}${r.prompt === "bare" ? " bare" : ""}</text>`;
+  });
+  chart.insertAdjacentHTML("beforeend", svg + "</svg>");
+  const dots = el("div", "card ink");
+  const h3 = el("h3", null, "Latest run"); h3.append(el("span", "badge", `${latest.passed}/${latest.total}`));
+  const grid = el("div", "dots");
+  for (const t of latest.tasks) {
+    const d = el("span", "tdot " + (t.passed ? "pass" : t.error ? "infra" : "fail"));
+    d.title = t.task + (t.passed ? " ✓" : t.error ? " (API error)" : " ✕");
+    grid.append(d);
+  }
+  const legend = el("div", "legend");
+  legend.innerHTML = `<span><i style="background:var(--accent)"></i>passed</span>
+    <span><i style="border:2px solid var(--bad)"></i>wrong</span>
+    <span><i style="background:color-mix(in srgb,var(--ink-text) 22%,transparent)"></i>API error</span>`;
+  dots.append(h3, el("div", "k-sub", `${latest.model} · ${latest.prompt} prompt`), grid, legend);
+  row.append(chart, dots);
+  dash.append(row);
+
+  // table of all runs
+  const card = el("div", "card");
+  card.append(el("h3", null, "All runs"));
+  const table = el("table");
+  table.innerHTML = "<tr><th>Run</th><th>Model</th><th>Prompt</th><th>Pass</th><th>Avg steps</th><th>Avg time</th></tr>";
+  for (const r of [...runs].reverse()) {
+    const tr = el("tr");
+    const passCell = el("td");
+    passCell.innerHTML = `<span class="bar-mini"><b style="width:${pct(r)}%"></b></span>`;
+    passCell.append(`${r.passed}/${r.total}`);
+    tr.append(el("td", "mono", r.run), el("td", null, r.model), el("td", null, r.prompt), passCell,
+              el("td", null, String(r.avg_steps)), el("td", null, r.avg_time + "s"));
+    table.append(tr);
+  }
+  card.append(table);
+  dash.append(card);
+}
+
+/* ---------- navigation, settings, theme ---------- */
+function show(view) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === view + "-view"));
+  document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("active", n.dataset.view === view));
+  if (view === "files") loadFiles();
+  if (view === "evals") loadEvals();
+}
+function setPrompt(p) {
+  S.prompt = p;
+  document.querySelectorAll("[data-prompt]").forEach((b) => b.classList.toggle("on", b.dataset.prompt === p));
+}
+const THEMES = { ember: "#D35F2E", midnight: "#0B0B0D", forest: "#6E8F1E", mono: "#F26B3A" };
+function applyTheme(t) {
+  if (!THEMES[t]) t = "ember";
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("on", b.dataset.theme === t));
+  $("hl-theme").href = `https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/${t === "midnight" ? "github-dark" : "github"}.min.css`;
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  if ($("evals-view").classList.contains("active")) loadEvals();   // redraw chart colours
+}
+for (const [name, colour] of Object.entries(THEMES)) {
+  const b = el("button", "swatch"); b.dataset.theme = name; b.title = name;
+  b.style.background = colour; if (name === "midnight") b.style.boxShadow = "inset 0 0 0 1px #555";
+  b.onclick = () => applyTheme(name);
+  $("swatches").append(b);
+}
+function autosize() { const t = $("input"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+
+$("input").addEventListener("input", autosize);
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+(async function start() {
+  let saved = "ember"; try { saved = localStorage.getItem("theme") || "ember"; } catch (e) {}
+  applyTheme(saved);
+  const info = await (await fetch("/api/info")).json();
+  for (const m of info.models) $("model").append(new Option(m, m, false, m === info.default_model));
+  if (info.sandbox !== "docker") {
+    $("sandbox-pill").innerHTML = '<span class="dot warn"></span><span>No sandbox (local mode)</span>';
+    $("hint").textContent = "Local mode: code runs directly on this machine · Enter to send, Shift+Enter for a new line";
+  }
+  renderTranscript(info.transcript);
+  $("input").focus();
+})();
+</script>
+</body>
+</html>
