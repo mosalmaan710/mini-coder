@@ -17,8 +17,10 @@ How to work:
 8. Stay inside the workspace. Never run commands on paths outside it (like /, .. or ~).
 9. If a file you need does not exist, say so and ask the user instead of searching the whole computer.
 """
+
 # A minimal prompt with none of the rules, used only to test whether the rules help
 BARE_PROMPT = "You are a coding agent. Use the tools to complete the user's task."
+
 RETRY_CODES = {429, 500, 503}
 
 
@@ -45,6 +47,7 @@ class Agent:
         self.gen_config = types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT if config.PROMPT_STYLE == "full" else BARE_PROMPT,
             tools=[types.Tool(function_declarations=tools.DECLARATIONS)],
+            http_options=types.HttpOptions(timeout=config.API_TIMEOUT * 1000),  # in milliseconds
         )
 
     def log(self, msg: str) -> None:
@@ -74,6 +77,10 @@ class Agent:
                 wait = 5 * attempt              # 5s, then 10s
                 self.log(f"  (model busy: error {e.code}, retrying in {wait}s...)")
                 time.sleep(wait)
+            except Exception as e:
+                if "Timeout" not in type(e).__name__ or attempt == 3:
+                    raise                       # not a timeout, or out of tries
+                self.log(f"  (no reply in {config.API_TIMEOUT}s, retrying...)")
 
     def run(self, user_message: str) -> str:
         self.history.append(types.Content(role="user", parts=[types.Part(text=user_message)]))

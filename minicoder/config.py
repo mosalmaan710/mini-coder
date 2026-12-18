@@ -12,3 +12,4 @@ WORKSPACE = Path(os.getenv("WORKSPACE", "workspace")).resolve()
 MAX_STEPS = int(os.getenv("MAX_STEPS", "25"))
 AUTO_APPROVE = os.getenv("AUTO_APPROVE", "0") == "1"   # used by evals in Week 3
 PROMPT_STYLE = os.getenv("PROMPT", "full")   # "full" (rules 1-9) or "bare" (for the ablation test)
+API_TIMEOUT = int(os.getenv("API_TIMEOUT", "90"))   # seconds to wait for Gemini before giving up
